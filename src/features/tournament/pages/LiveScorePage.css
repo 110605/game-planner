@@ -1,0 +1,354 @@
+.live-score-page {
+  min-height: 100vh;
+  padding: 24px;
+  background: linear-gradient(135deg, #090611 0%, #1b1035 45%, #2d174f 100%);
+  color: #f7f4ff;
+}
+
+.live-score-shell {
+  width: min(1200px, 100%);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.live-score-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 28px;
+  border-radius: 24px;
+  background: rgba(16, 12, 28, 0.78);
+  border: 1px solid rgba(170, 122, 255, 0.25);
+  box-shadow: 0 24px 70px rgba(5, 1, 16, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.live-score-eyebrow,
+.live-score-card-eyebrow {
+  margin: 0 0 0.3rem;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  color: #b993ff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.live-score-header h1,
+.live-score-card h2,
+.live-score-card h3 {
+  margin: 0;
+}
+
+.live-score-match-name {
+  margin: 0.35rem 0 0;
+  color: #d9cfff;
+}
+
+.live-score-back-button {
+  border: none;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: white;
+  padding: 0.85rem 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.3);
+}
+
+.live-score-teams {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.live-score-team-chip {
+  padding: 0.8rem 1.2rem;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.16);
+  color: #f5ebff;
+  font-weight: 700;
+}
+
+.live-score-vs {
+  color: #b993ff;
+  font-weight: 700;
+}
+
+.live-score-card {
+  padding: 20px;
+  border-radius: 20px;
+  background: rgba(16, 12, 28, 0.78);
+  border: 1px solid rgba(170, 122, 255, 0.25);
+  box-shadow: 0 20px 55px rgba(5, 1, 16, 0.35);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.live-score-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.live-score-status-pill {
+  padding: 0.55rem 0.8rem;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.16);
+  color: #efddff;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.live-score-status-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.live-score-scoreboard-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.live-score-scoreboard-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.live-score-stat-box,
+.live-score-player-card,
+.live-score-extra-grid > div {
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.live-score-stat-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-score-stat-label,
+.live-score-player-stats span,
+.live-score-extra-grid span {
+  color: #c6b2ff;
+  font-size: 0.85rem;
+}
+
+.live-score-stat-box strong,
+.live-score-player-stats strong,
+.live-score-extra-grid strong {
+  font-size: 1.05rem;
+  color: #fdfcff;
+}
+
+.live-score-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 20px;
+}
+
+.live-score-player-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.live-score-player-card:last-child {
+  margin-bottom: 0;
+}
+
+.live-score-player-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.live-score-player-role {
+  padding: 0.35rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.16);
+  color: #efddff;
+  font-size: 0.8rem;
+}
+
+.live-score-player-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.live-score-player-stats div,
+.live-score-extra-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.live-score-extra-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.live-score-extra-total {
+  grid-column: 1 / -1;
+}
+
+.live-score-ball-feed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.live-score-ball-chip {
+  min-width: 44px;
+  padding: 0.6rem 0.7rem;
+  text-align: center;
+  border-radius: 999px;
+  background: rgba(124, 58, 237, 0.2);
+  border: 1px solid rgba(170, 122, 255, 0.25);
+}
+
+.live-score-empty-state {
+  margin: 0;
+  color: #c6b2ff;
+}
+
+.live-score-controls-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.live-score-controls-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.live-score-control-button {
+  border: none;
+  padding: 0.95rem 0.75rem;
+  border-radius: 14px;
+  font-weight: 700;
+  color: #fdfcff;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(124, 58, 237, 0.2);
+}
+
+.live-score-control-button-secondary {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.live-score-control-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.live-score-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 1000;
+}
+
+.live-score-modal-card {
+  width: min(480px, 100%);
+  padding: 24px;
+  border-radius: 24px;
+  background: rgba(16, 12, 28, 0.95);
+  border: 1px solid rgba(170, 122, 255, 0.25);
+  box-shadow: 0 24px 70px rgba(5, 1, 16, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.live-score-modal-card h3 {
+  margin: 0 0 16px;
+}
+
+.live-score-modal-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #d8c6ff;
+  font-weight: 600;
+  margin-bottom: 14px;
+}
+
+.live-score-modal-field select {
+  border: 1px solid rgba(168, 85, 247, 0.24);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  background: rgba(124, 58, 237, 0.16);
+  color: #ffffff;
+}
+
+.live-score-modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+@media (max-width: 960px) {
+  .live-score-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .live-score-scoreboard-grid,
+  .live-score-player-stats,
+  .live-score-controls-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .live-score-page {
+    padding: 14px;
+  }
+
+  .live-score-header,
+  .live-score-card {
+    padding: 16px;
+  }
+
+  .live-score-header,
+  .live-score-teams {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .live-score-scoreboard-grid,
+  .live-score-player-stats,
+  .live-score-controls-grid,
+  .live-score-extra-grid {
+    grid-template-columns: 1fr;
+  }
+}

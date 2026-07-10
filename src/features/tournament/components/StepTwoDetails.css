@@ -1,0 +1,63 @@
+.step-two-details {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.step-two-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.6rem, 3vw, 2rem);
+  font-weight: 700;
+  color: #f9fafb;
+  text-align: center;
+}
+
+.step-two-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  color: #e2e8f0;
+  font-size: 0.95rem;
+}
+
+.step-two-field input {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: rgba(15, 23, 42, 0.8);
+  color: #f9fafb;
+  outline: none;
+}
+
+.step-two-field input:focus {
+  border-color: rgba(168, 85, 247, 0.7);
+  box-shadow: 0 0 0 2px rgba(168, 85, 247, 0.2);
+}
+
+.step-two-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.step-two-back-button,
+.step-two-continue-button {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.step-two-back-button {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f9fafb;
+}
+
+.step-two-continue-button {
+  background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+  color: #ffffff;
+}

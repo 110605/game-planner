@@ -1,0 +1,151 @@
+.match-center-page {
+  min-height: 100vh;
+  padding: 3rem 1.5rem;
+  background: linear-gradient(135deg, #090611 0%, #1b1035 45%, #2d174f 100%);
+  color: #f7f4ff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.match-center-card {
+  width: min(900px, 100%);
+  padding: 2rem;
+  border-radius: 24px;
+  background: rgba(16, 12, 28, 0.78);
+  border: 1px solid rgba(170, 122, 255, 0.25);
+  box-shadow: 0 24px 70px rgba(5, 1, 16, 0.45);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.match-center-header {
+  margin-bottom: 1.5rem;
+}
+
+.match-center-eyebrow {
+  margin: 0 0 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.25em;
+  color: #b993ff;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.match-center-header h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.match-center-match-label {
+  margin: 0.4rem 0 0;
+  color: #d8c6ff;
+  font-weight: 600;
+}
+
+.match-center-teams {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.match-center-team-card {
+  padding: 1rem;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  text-align: center;
+}
+
+.match-center-team-name {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.match-center-vs {
+  color: #b993ff;
+  font-weight: 700;
+}
+
+.match-center-section-card {
+  padding: 1.2rem;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  margin-bottom: 1.2rem;
+}
+
+.match-center-section-card h2 {
+  margin: 0 0 1rem;
+  font-size: 1.05rem;
+}
+
+.match-center-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.match-center-player-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.match-center-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: #d8c6ff;
+  font-weight: 600;
+}
+
+.match-center-field input,
+.match-center-field select {
+  border: 1px solid rgba(168, 85, 247, 0.24);
+  border-radius: 12px;
+  padding: 0.8rem 0.9rem;
+  background: rgba(124, 58, 237, 0.16);
+  color: #ffffff;
+}
+
+.match-center-field input::placeholder {
+  color: #c6b2ff;
+}
+
+.match-center-start-button {
+  width: 100%;
+  border: none;
+  border-radius: 999px;
+  padding: 0.95rem 1.2rem;
+  font-weight: 700;
+  font-size: 1rem;
+  background: linear-gradient(135deg, #7c3aed, #a855f7);
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 12px 30px rgba(124, 58, 237, 0.3);
+}
+
+.match-center-start-button:hover {
+  transform: translateY(-1px);
+}
+
+.match-center-card.empty-state {
+  text-align: center;
+}
+
+.match-center-empty-message {
+  color: #c6b2ff;
+  margin-bottom: 1.2rem;
+}
+
+@media (max-width: 768px) {
+  .match-center-teams,
+  .match-center-form-grid,
+  .match-center-player-grid {
+    grid-template-columns: 1fr;
+  }
+}

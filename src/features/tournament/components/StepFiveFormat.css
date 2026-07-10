@@ -1,0 +1,96 @@
+.step-five-format {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+}
+
+.step-five-title {
+  margin: 0 0 8px;
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  font-weight: 700;
+  color: #f9fafb;
+}
+
+.step-five-subtitle {
+  margin: 0 0 24px;
+  font-size: 1rem;
+  color: #cbd5e1;
+}
+
+.step-five-cards-container {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  margin-bottom: 24px;
+}
+
+.step-five-format-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  border-radius: 16px;
+  border: 2px solid rgba(168, 85, 247, 0.45);
+  background: rgba(139, 92, 246, 0.16);
+  color: #f5f3ff;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.step-five-format-card:hover {
+  border-color: rgba(168, 85, 247, 0.7);
+  background: rgba(139, 92, 246, 0.24);
+}
+
+.step-five-format-card.selected {
+  border-color: #a855f7;
+  background: rgba(168, 85, 247, 0.3);
+  box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+}
+
+.step-five-format-label {
+  font-size: 1.1rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.step-five-actions {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.step-five-back-button,
+.step-five-continue-button {
+  flex: 1;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.step-five-back-button {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f9fafb;
+  transition: background 0.2s ease;
+}
+
+.step-five-back-button:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.step-five-continue-button {
+  background: linear-gradient(90deg, #8b5cf6 0%, #7c3aed 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 25px rgba(124, 58, 237, 0.3);
+  transition: box-shadow 0.2s ease;
+}
+
+.step-five-continue-button:hover {
+  box-shadow: 0 10px 30px rgba(124, 58, 237, 0.4);
+}
