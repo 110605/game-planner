@@ -14,6 +14,7 @@ interface Tournament {
   startDate: string;
   teams: unknown[];
   format: string;
+  overs: number;
 }
 
 interface StepFourTeamNamesProps {

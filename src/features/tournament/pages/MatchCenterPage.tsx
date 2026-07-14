@@ -2,16 +2,37 @@ import React, { useMemo, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import './MatchCenterPage.css';
 
+interface MatchResult {
+  winner: string;
+  loser: string;
+  margin: string;
+  finalScore: string;
+  overs: string;
+  matchId: string;
+  tournamentRound: string;
+}
+
 interface MatchLocationState {
   matchId?: string;
   round?: string;
   matchLabel?: string;
   teamA?: string;
   teamB?: string;
+  overs?: number;
+  result?: MatchResult | null;
 }
 
 function createPrefilledPlayers(teamName: string): string[] {
   return Array.from({ length: 11 }, (_, index) => `${teamName} Player ${index + 1}`);
+}
+
+function findStoredResult(matchId: string): MatchResult | null {
+  try {
+    const stored = JSON.parse(localStorage.getItem('matchResults') ?? '[]') as MatchResult[];
+    return stored.find((entry) => entry.matchId === matchId) ?? null;
+  } catch {
+    return null;
+  }
 }
 
 const MatchCenterPage: React.FC = () => {
@@ -23,6 +44,11 @@ const MatchCenterPage: React.FC = () => {
   const matchLabel = state.matchLabel ?? '';
   const teamA = state.teamA ?? '';
   const teamB = state.teamB ?? '';
+  const overs = state.overs ?? 20;
+
+  // a match that's already been played shouldn't be re-enterable via setup - check
+  // the state we were handed first, then fall back to localStorage (covers refresh / direct links)
+  const existingResult = state.result ?? (matchId ? findStoredResult(matchId) : null);
 
   const [venue, setVenue] = useState('Main Stadium');
   const [matchDate, setMatchDate] = useState('');
@@ -83,7 +109,7 @@ const MatchCenterPage: React.FC = () => {
           matchTime,
           umpire,
           scorer,
-          overs: 20,
+          overs,
         },
       });
     }
@@ -100,6 +126,26 @@ const MatchCenterPage: React.FC = () => {
           <p className="match-center-eyebrow">Match Center</p>
           <h1>No Match Selected</h1>
           <p className="match-center-empty-message">Select a match from the bracket to continue.</p>
+          <button type="button" className="match-center-start-button" onClick={handleReturnToBracket}>
+            Return to Bracket
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (existingResult) {
+    return (
+      <div className="match-center-page">
+        <div className="match-center-card empty-state">
+          <p className="match-center-eyebrow">Match Center</p>
+          <h1>Match Already Finished</h1>
+          <p className="match-center-match-label">{matchLabel}</p>
+          <p className="match-center-empty-message">
+            🏆 {existingResult.winner} won by {existingResult.margin}
+            <br />
+            Final score: {existingResult.finalScore} ({existingResult.overs} overs)
+          </p>
           <button type="button" className="match-center-start-button" onClick={handleReturnToBracket}>
             Return to Bracket
           </button>

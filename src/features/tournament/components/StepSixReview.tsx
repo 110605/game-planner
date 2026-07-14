@@ -15,6 +15,7 @@ interface Tournament {
   startDate: string;
   teams: unknown[];
   format: string;
+  overs: number;
 }
 
 interface StepSixReviewProps {
@@ -78,6 +79,11 @@ const StepSixReview: React.FC<StepSixReviewProps> = ({ tournament, onBack }) => 
           <div className="step-six-detail-row">
             <span className="step-six-detail-label">Format:</span>
             <span className="step-six-detail-value">{tournament.format}</span>
+          </div>
+
+          <div className="step-six-detail-row">
+            <span className="step-six-detail-label">Overs per Innings:</span>
+            <span className="step-six-detail-value">{tournament.overs}</span>
           </div>
         </div>
 

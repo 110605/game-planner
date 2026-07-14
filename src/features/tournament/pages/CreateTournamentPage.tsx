@@ -15,6 +15,7 @@ interface Tournament {
   startDate: string;
   teams: unknown[];
   format: string;
+  overs: number;
 }
 
 const CreateTournamentPage: React.FC = () => {
@@ -26,7 +27,8 @@ const CreateTournamentPage: React.FC = () => {
     venue: "",
     startDate: "",
     teams: [],
-    format: ""
+    format: "",
+    overs: 20
   });
 
   return (

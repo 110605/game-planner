@@ -9,6 +9,7 @@ interface Tournament {
   startDate: string;
   teams: unknown[];
   format: string;
+  overs: number;
 }
 
 interface StepTwoDetailsProps {
@@ -19,8 +20,13 @@ interface StepTwoDetailsProps {
 }
 
 const StepTwoDetails: React.FC<StepTwoDetailsProps> = ({ tournament, setTournament, onBack, onContinue }) => {
-  const handleInputChange = (field: keyof Omit<Tournament, 'sport' | 'teams' | 'format'>, value: string) => {
+  const handleInputChange = (field: keyof Omit<Tournament, 'sport' | 'teams' | 'format' | 'overs'>, value: string) => {
     setTournament({ ...tournament, [field]: value });
+  };
+
+  const handleOversChange = (value: string) => {
+    const parsed = parseInt(value, 10);
+    setTournament({ ...tournament, overs: Number.isNaN(parsed) ? tournament.overs : Math.max(1, parsed) });
   };
 
   return (
@@ -63,6 +69,17 @@ const StepTwoDetails: React.FC<StepTwoDetailsProps> = ({ tournament, setTourname
           type="date"
           value={tournament.startDate}
           onChange={(e) => handleInputChange('startDate', e.target.value)}
+        />
+      </label>
+
+      <label className="step-two-field">
+        <span>Overs per Innings</span>
+        <input
+          type="number"
+          min={1}
+          placeholder="e.g. 20"
+          value={tournament.overs}
+          onChange={(e) => handleOversChange(e.target.value)}
         />
       </label>
 

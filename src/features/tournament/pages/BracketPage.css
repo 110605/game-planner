@@ -130,6 +130,18 @@
   font-weight: 700;
 }
 
+.bracket-match-finished-badge {
+  margin: 0.9rem 0 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(74, 222, 128, 0.16);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  color: #86efac;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
 .bracket-team-name {
   color: #ffffff;
   font-weight: 600;

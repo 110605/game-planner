@@ -16,6 +16,7 @@ interface Tournament {
   startDate: string;
   teams: Team[];
   format: string;
+  overs: number;
   matchResults?: MatchResult[];
 }
 
@@ -35,6 +36,7 @@ interface BracketMatch {
   matchLabel: string;
   teamA: string;
   teamB: string;
+  result?: MatchResult;
 }
 
 interface BracketRound {
@@ -54,6 +56,7 @@ interface BracketRoundColumnProps {
 }
 
 const BracketMatchCard: React.FC<BracketMatchCardProps> = ({ match, onOpenMatch }) => {
+  const isFinished = Boolean(match.result);
   return (
     <motion.div
       className="bracket-match-node"
@@ -70,6 +73,9 @@ const BracketMatchCard: React.FC<BracketMatchCardProps> = ({ match, onOpenMatch 
         <div className="bracket-team-row">
           <span className="bracket-team-name">{match.teamB}</span>
         </div>
+        {isFinished && match.result && (
+          <p className="bracket-match-finished-badge">🏆 {match.result.winner} won</p>
+        )}
       </button>
     </motion.div>
   );
@@ -156,6 +162,7 @@ const buildBracketRounds = (teams: Team[], matchResults: MatchResult[] = []): Br
         matchLabel: definitions.label(matchIndex + 1),
         teamA: participantA,
         teamB: participantB,
+        result: resultMap.get(matchId),
       });
     }
 
@@ -202,6 +209,8 @@ const BracketPage: React.FC = () => {
         matchLabel: match.matchLabel,
         teamA: match.teamA,
         teamB: match.teamB,
+        overs: tournament?.overs ?? 20,
+        result: match.result ?? null,
       },
     });
   };

@@ -67,7 +67,6 @@ export interface CricketMatchState {
   bowlingStats: Record<string, BowlingStat>;
   ballFeed: string[];
 
-  lastManStanding?: boolean;
   innings1?: InningsSnapshot | null;
 }
 
@@ -78,7 +77,6 @@ export interface ActionResult {
   requiresNewBatsman: boolean;
   requiresNewBowler: boolean;
   vacantRole?: BatRole;
-  lastManStanding?: boolean;
 }
 
 const noAction = (): ActionResult => ({
@@ -197,7 +195,7 @@ export function swapStrike(state: CricketMatchState): void {
 function isInningsEnd(state: CricketMatchState): boolean {
   const oversDone = state.oversCompleted >= state.overs;
   const chased = state.innings === 2 && state.score >= (state.target ?? Infinity);
-  const allOut = state.wickets >= teamPlayers(state, state.battingTeamKey as TeamKey).length;
+  const allOut = state.wickets >= teamPlayers(state, state.battingTeamKey as TeamKey).length - 1;
   return allOut || oversDone || chased;
 }
 
@@ -237,23 +235,33 @@ export function addWide(state: CricketMatchState): ActionResult {
 
 export function addBye(state: CricketMatchState, runs: number): ActionResult {
   pushHistory(state);
-  const bowler = state.bowler as string;
-  updateBowlingStats(state, bowler, runs, false, false);
+  const striker = state.striker as string, bowler = state.bowler as string;
+  updateBattingStats(state, striker, 0, true); // ball faced, but bye runs aren't credited to the batsman
+  updateBowlingStats(state, bowler, 0, true, false); // byes don't count against the bowler's runs conceded either
   state.score += runs;
-  state.ballFeed.push('b');
-  state.currentOverFeed.push('b');
+  state.ballFeed.push(runs > 0 ? `b${runs}` : 'b');
+  state.currentOverFeed.push(runs > 0 ? `b${runs}` : 'b');
+  state.ballsThisOver += 1;
   if (runs % 2 === 1) swapStrike(state);
+  if (state.ballsThisOver >= 6) {
+    return completeOver(state);
+  }
   return finishAction(state);
 }
 
 export function addLegBye(state: CricketMatchState, runs: number): ActionResult {
   pushHistory(state);
-  const bowler = state.bowler as string;
-  updateBowlingStats(state, bowler, runs, false, false);
+  const striker = state.striker as string, bowler = state.bowler as string;
+  updateBattingStats(state, striker, 0, true); // ball faced, but leg-bye runs aren't credited to the batsman
+  updateBowlingStats(state, bowler, 0, true, false); // leg-byes don't count against the bowler's runs conceded either
   state.score += runs;
-  state.ballFeed.push('lb');
-  state.currentOverFeed.push('lb');
+  state.ballFeed.push(runs > 0 ? `lb${runs}` : 'lb');
+  state.currentOverFeed.push(runs > 0 ? `lb${runs}` : 'lb');
+  state.ballsThisOver += 1;
   if (runs % 2 === 1) swapStrike(state);
+  if (state.ballsThisOver >= 6) {
+    return completeOver(state);
+  }
   return finishAction(state);
 }
 
@@ -346,13 +354,12 @@ function completeOver(state: CricketMatchState, vacantRole?: BatRole): ActionRes
   }
 
   if (vacantRole) {
-    const vacancy = resolveBatsmanVacancy(state, vacantRole);
+    const vacancy = resolveBatsmanVacancy(state);
     return {
       inningsEnded: false, matchEnded: false,
       requiresNewBatsman: vacancy.requiresNewBatsman,
       requiresNewBowler: true, // over ended either way
       vacantRole,
-      lastManStanding: vacancy.lastManStanding,
     };
   }
 
@@ -365,13 +372,12 @@ function finishAction(state: CricketMatchState, vacantRole?: BatRole): ActionRes
     return { inningsEnded: true, matchEnded, requiresNewBatsman: false, requiresNewBowler: false };
   }
   if (vacantRole) {
-    const vacancy = resolveBatsmanVacancy(state, vacantRole);
+    const vacancy = resolveBatsmanVacancy(state);
     return {
       inningsEnded: false, matchEnded: false,
       requiresNewBatsman: vacancy.requiresNewBatsman,
       requiresNewBowler: false,
       vacantRole,
-      lastManStanding: vacancy.lastManStanding,
     };
   }
   return noAction();
@@ -388,17 +394,11 @@ export function getAvailableBatsmen(state: CricketMatchState): string[] {
  * is actually needed, or whether the bench is empty and the survivor should
  * just carry on batting alone (last man standing).
  */
-export function resolveBatsmanVacancy(state: CricketMatchState, vacantRole: BatRole): { requiresNewBatsman: boolean; lastManStanding: boolean } {
+export function resolveBatsmanVacancy(state: CricketMatchState): { requiresNewBatsman: boolean } {
+  // standard cricket rule: two batsmen required at all times, so the innings always
+  // ends one wicket before the bench would run out - this should always be true here
   const available = getAvailableBatsmen(state);
-  if (available.length === 0) {
-    state.lastManStanding = true;
-    if (vacantRole === 'striker' && state.nonStriker) {
-      state.striker = state.nonStriker; // survivor must occupy the striker's end to keep facing balls
-      state.nonStriker = null;
-    }
-    return { requiresNewBatsman: false, lastManStanding: true };
-  }
-  return { requiresNewBatsman: true, lastManStanding: false };
+  return { requiresNewBatsman: available.length > 0 };
 }
 
 export function selectNewBatsman(state: CricketMatchState, name: string, vacantRole: BatRole): void {
@@ -457,7 +457,6 @@ export function finishInnings(state: CricketMatchState): boolean {
     state.score = 0; state.wickets = 0; state.ballsThisOver = 0; state.oversCompleted = 0;
     state.striker = null; state.nonStriker = null; state.bowler = null;
     state.battingStats = {}; state.bowlingStats = {}; state.ballFeed = []; state.currentOverFeed = []; state.prevBowler = null;
-    state.lastManStanding = false;
     return false;
   }
   return true; // match complete

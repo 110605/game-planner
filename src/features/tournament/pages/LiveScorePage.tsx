@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import './LiveScorePage.css';
 import {
@@ -6,17 +6,19 @@ import {
   addBye,
   addLegBye,
   addNoBall,
+  addRunOut,
   addRuns,
   addWide,
   calculateWinner,
   createMatchState,
   endInnings,
-  endOver,
   getAvailableBatsmen,
   getAvailableBowlers,
   selectNewBatsman,
+  selectNewBowler,
   setupInnings,
   undoLastBall,
+  type ActionResult,
   type CricketMatchState,
 } from '../../cricket/engine/cricketEngine';
 
@@ -101,6 +103,8 @@ const LiveScorePage: React.FC = () => {
   const [isWicketModalOpen, setIsWicketModalOpen] = useState(false);
   const [wicketDismissalType, setWicketDismissalType] = useState('Bowled');
   const [selectedNextBatsman, setSelectedNextBatsman] = useState('');
+  const [runOutWho, setRunOutWho] = useState<'striker' | 'nonStriker'>('striker');
+  const [runOutRuns, setRunOutRuns] = useState(0);
   const [isOverModalOpen, setIsOverModalOpen] = useState(false);
   const [selectedNextBowler, setSelectedNextBowler] = useState('');
   const [matchFinished, setMatchFinished] = useState(false);
@@ -162,7 +166,8 @@ const LiveScorePage: React.FC = () => {
 
     const target = state.target ?? 0;
     const oversComplete = state.oversCompleted >= state.overs;
-    const allOut = state.wickets >= 10;
+    const battingSquadSize = state.battingTeamKey === 'teamA' ? teamAPlayers.length : teamBPlayers.length;
+    const allOut = state.wickets >= battingSquadSize - 1;
     const reachedTarget = state.score >= target && target > 0;
 
     if (!reachedTarget && !oversComplete && !allOut) {
@@ -196,11 +201,15 @@ const LiveScorePage: React.FC = () => {
     persistMatchResult(nextResult);
   };
 
-  const applyAction = (action: (state: CricketMatchState) => void) => {
+  const applyAction = (action: (state: CricketMatchState) => ActionResult) => {
     setMatchState((prevState) => {
       const nextState = cloneMatchState(prevState);
-      action(nextState);
+      const result = action(nextState);
       finalizeMatchIfNeeded(nextState);
+      if (result.requiresNewBowler) {
+        setSelectedNextBowler('');
+        setIsOverModalOpen(true);
+      }
       return nextState;
     });
   };
@@ -221,8 +230,8 @@ const LiveScorePage: React.FC = () => {
   const extras = useMemo(() => {
     const wide = matchState.ballFeed.filter((delivery) => delivery === 'Wd').length;
     const noBall = matchState.ballFeed.filter((delivery) => delivery.startsWith('Nb')).length;
-    const bye = matchState.ballFeed.filter((delivery) => delivery === 'b').length;
-    const legBye = matchState.ballFeed.filter((delivery) => delivery === 'lb').length;
+    const bye = matchState.ballFeed.filter((delivery) => delivery === 'b' || delivery.startsWith('b')).length;
+    const legBye = matchState.ballFeed.filter((delivery) => delivery === 'lb' || delivery.startsWith('lb')).length;
     return {
       wide,
       noBall,
@@ -234,6 +243,14 @@ const LiveScorePage: React.FC = () => {
 
   const availableNextBatsmen = useMemo(() => getAvailableBatsmen(matchState), [matchState]);
   const availableBowlers = useMemo(() => getAvailableBowlers(matchState), [matchState]);
+
+  // auto-return to the bracket a few seconds after the match finishes, so the final
+  // scorecard is still visible for a moment instead of an instant jarring redirect
+  useEffect(() => {
+    if (!matchFinished) return;
+    const timer = setTimeout(() => navigate('/bracket'), 4000);
+    return () => clearTimeout(timer);
+  }, [matchFinished, navigate]);
 
   const handleUndo = () => {
     setMatchState((prevState) => {
@@ -248,24 +265,33 @@ const LiveScorePage: React.FC = () => {
     setIsWicketModalOpen(true);
     setWicketDismissalType('Bowled');
     setSelectedNextBatsman('');
+    setRunOutWho('striker');
+    setRunOutRuns(0);
   };
 
   const handleConfirmWicket = () => {
     setMatchState((prevState) => {
       const nextState = cloneMatchState(prevState);
-      addBowlerWicket(nextState);
-      if (selectedNextBatsman) {
-        selectNewBatsman(nextState, selectedNextBatsman, 'striker');
+
+      const result = wicketDismissalType === 'Run Out'
+        ? addRunOut(
+            nextState,
+            runOutWho === 'striker' ? (nextState.striker as string) : (nextState.nonStriker as string),
+            runOutRuns
+          )
+        : addBowlerWicket(nextState);
+
+      if (result.requiresNewBatsman && selectedNextBatsman) {
+        selectNewBatsman(nextState, selectedNextBatsman, result.vacantRole ?? 'striker');
       }
       finalizeMatchIfNeeded(nextState);
+      if (result.requiresNewBowler) {
+        setSelectedNextBowler('');
+        setIsOverModalOpen(true);
+      }
       return nextState;
     });
     setIsWicketModalOpen(false);
-  };
-
-  const handleOpenOverModal = () => {
-    setIsOverModalOpen(true);
-    setSelectedNextBowler('');
   };
 
   const handleConfirmOver = () => {
@@ -275,8 +301,9 @@ const LiveScorePage: React.FC = () => {
 
     setMatchState((prevState) => {
       const nextState = cloneMatchState(prevState);
-      nextState.bowler = selectedNextBowler;
-      endOver(nextState);
+      // prevBowler was already correctly recorded when the over completed -
+      // only now do we assign the new bowler, so the "no back-to-back overs" rule stays intact
+      selectNewBowler(nextState, selectedNextBowler);
       finalizeMatchIfNeeded(nextState);
       return nextState;
     });
@@ -371,6 +398,7 @@ const LiveScorePage: React.FC = () => {
               <div><span>Final Score</span><strong>{matchResult.finalScore}</strong></div>
               <div><span>Target</span><strong>{matchState.target ?? '-'}</strong></div>
             </div>
+            <p className="live-score-empty-state">Returning to the bracket…</p>
           </section>
         )}
 
@@ -484,7 +512,6 @@ const LiveScorePage: React.FC = () => {
             <button type="button" className="live-score-control-button" onClick={() => applyAction((state) => addLegBye(state, 1))} disabled={matchFinished}>Leg Bye</button>
             <button type="button" className="live-score-control-button" onClick={handleOpenWicketModal} disabled={matchFinished}>Wicket</button>
             <button type="button" className="live-score-control-button live-score-control-button-secondary" onClick={handleUndo} disabled={matchFinished}>Undo</button>
-            <button type="button" className="live-score-control-button live-score-control-button-secondary" onClick={handleOpenOverModal} disabled={matchFinished}>End Over</button>
             <button type="button" className="live-score-control-button live-score-control-button-secondary" onClick={handleEndInnings} disabled={matchFinished}>End Innings</button>
           </div>
         </section>
@@ -504,9 +531,29 @@ const LiveScorePage: React.FC = () => {
                 <option value="Run Out">Run Out</option>
                 <option value="Stumped">Stumped</option>
                 <option value="Hit Wicket">Hit Wicket</option>
-                <option value="Retired Hurt">Retired Hurt</option>
               </select>
             </label>
+
+            {wicketDismissalType === 'Run Out' && (
+              <>
+                <label className="live-score-modal-field">
+                  <span>Who's out?</span>
+                  <select value={runOutWho} onChange={(event) => setRunOutWho(event.target.value as 'striker' | 'nonStriker')}>
+                    <option value="striker">{matchState.striker ?? 'Striker'}</option>
+                    <option value="nonStriker">{matchState.nonStriker ?? 'Non-striker'}</option>
+                  </select>
+                </label>
+                <label className="live-score-modal-field">
+                  <span>Runs completed before the run out</span>
+                  <select value={runOutRuns} onChange={(event) => setRunOutRuns(Number(event.target.value))}>
+                    <option value={0}>0</option>
+                    <option value={1}>1</option>
+                    <option value={2}>2</option>
+                    <option value={3}>3</option>
+                  </select>
+                </label>
+              </>
+            )}
 
             <label className="live-score-modal-field">
               <span>Select Next Batsman</span>
@@ -516,13 +563,21 @@ const LiveScorePage: React.FC = () => {
                   <option key={player} value={player}>{player}</option>
                 ))}
               </select>
+              {availableNextBatsmen.length === 0 && (
+                <span className="live-score-modal-hint">No batsmen left on the bench — this will end the innings.</span>
+              )}
             </label>
 
             <div className="live-score-modal-actions">
               <button type="button" className="live-score-control-button live-score-control-button-secondary" onClick={() => setIsWicketModalOpen(false)}>
                 Cancel
               </button>
-              <button type="button" className="live-score-control-button" onClick={handleConfirmWicket} disabled={!selectedNextBatsman}>
+              <button
+                type="button"
+                className="live-score-control-button"
+                onClick={handleConfirmWicket}
+                disabled={availableNextBatsmen.length > 0 && !selectedNextBatsman}
+              >
                 Confirm Wicket
               </button>
             </div>

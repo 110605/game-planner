@@ -310,6 +310,12 @@
   color: #ffffff;
 }
 
+.live-score-modal-hint {
+  font-weight: 500;
+  font-size: 0.8rem;
+  color: #c6b2ff;
+}
+
 .live-score-modal-actions {
   display: flex;
   gap: 10px;
